@@ -76,6 +76,6 @@ else:
             lista(antigas, "historico_pagina_antigas", "dqa_historico_antigas")
 
 c.html('<div class="dqa-convite dqa-em-breve"><p class="dqa-convite-titulo">Comparar com a execução '
-       'anterior</p><p>Volume, nulos, distribuição e novos valores de domínio (drift) · chega na Etapa 6'
+       'anterior</p><p>Volume, nulos, distribuição e novos valores de domínio (drift)'
        '</p><span class="dqa-selo">Em breve</span></div>')
 c.rodape()

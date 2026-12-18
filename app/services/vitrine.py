@@ -7,20 +7,17 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from services import consultas, evidencias, execucoes, modo
+from services import evidencias, execucoes, modo
 from ui import formato
 
 
-def rotulos_de_formato(arquivos: list[str], deteccao: dict) -> list[str]:
-    """Formatos distintos dos arquivos: CSV (vírgula, ponto), CSV brasileiro (; ou vírgula decimal), Parquet, Excel."""
+def formatos_distintos(arquivos: list[str]) -> list[str]:
+    """Formatos distintos dos arquivos: CSV, Excel e Parquet. Separador e decimal do CSV são detalhe da leitura, não outro formato."""
     achados: set[str] = set()
     for arquivo in arquivos:
-        caminho = Path(arquivo)
-        sufixo = caminho.suffix.lower()
+        sufixo = Path(arquivo).suffix.lower()
         if sufixo == ".csv":
-            d = deteccao.get(caminho.stem) or {}
-            brasileiro = d.get("separador") == ";" or d.get("decimal") not in (None, "ponto")
-            achados.add("CSV brasileiro" if brasileiro else "CSV")
+            achados.add("CSV")
         elif sufixo == ".parquet":
             achados.add("Parquet")
         elif sufixo in (".xlsx", ".xls"):
@@ -53,7 +50,7 @@ def faixa(execucao_id: str, dados_evidencias: dict | None) -> str | None:
     arquivos = meta.get("arquivos") or []
     if not isinstance(tabelas, int) or not arquivos:
         return None
-    formatos = rotulos_de_formato(arquivos, consultas.deteccao_csv(execucao_id))
+    formatos = formatos_distintos(arquivos)
     return texto_faixa(demo["faixa"], demo["nome"], tabelas, len(formatos), regras_sem_edicao(execucao_id),
                        {"sem_edicao": demo["regras_sem_edicao"], "editadas": demo["regras_editadas"]})
 

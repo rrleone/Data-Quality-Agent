@@ -1,3 +1,5 @@
 # Ferramentas de desenvolvimento (não entram na imagem Docker: requirements-api.txt segue igual).
 # Depois de instalar: .venv/bin/python -m playwright install chromium
 playwright==1.66.0
+markdown==3.11.4      # docs/ecossistema/pdf_ecossistema.py: .md -> HTML
+pypdf==7.4.1          # teste do PDF: extrai o texto para conferir

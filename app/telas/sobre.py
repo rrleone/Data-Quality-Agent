@@ -30,7 +30,7 @@ DIMENSOES = (
 PROJETOS = (
     ("DQA", "Data Quality Agent: qualidade de dados auditável, por regras"),
     ("DIA", "Data Intelligence Agent: análise e BI com inteligência artificial"),
-    ("AI Data Ecosystem", "DQA → DIA → DSA → DOA"),
+    ("AI Data Ecosystem", "DQA → DCA → DIA → DSA, com o DOA coordenando"),
 )
 
 

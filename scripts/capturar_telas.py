@@ -5,11 +5,14 @@ Funções independentes (importe o módulo e use as que precisar):
     subir_app(dados, porta)                 context manager: sobe o Streamlit e espera ficar pronto
     abrir_tela(pagina, url, tela)           abre uma tela e espera o Streamlit terminar de desenhar
     fazer_upload(pagina, arquivos)          envia arquivos ao uploader da Análise
-    capturar(pagina, caminho)               grava a captura (PNG) da página inteira
+    capturar(pagina, caminho)               grava a captura (PNG) do viewport e, ao lado, o texto visível (.txt)
+    escopo(pagina)                          a página, ou o iframe, que contém o app (vitrine no Community Cloud)
+    verificar_acordado(pagina)              para com mensagem clara se o app estiver hibernando (não clica em nada)
     medir(pagina, tela, esperado)           medições por getBoundingClientRect: transbordo, uma linha, textos no DOM
 
-Uso (grava tudo fora do projeto; nada em data/ nem benchmarks/):
-    .venv/bin/python scripts/capturar_telas.py --saida <pasta> [--porta 8765]
+Uso (grava tudo fora do projeto; nada em data/ nem benchmarks/; o streamlit.log vai para a pasta de saída):
+    .venv/bin/python scripts/capturar_telas.py --saida <pasta> [--porta 8765]            sobe o app local (com upload)
+    .venv/bin/python scripts/capturar_telas.py --saida <pasta> --url <endereço>          captura um app já no ar (sem upload)
 Instalação: `pip install -r requirements-dev.txt` e `python -m playwright install chromium`.
 Sai com código 1 se alguma medição falhar.
 """
@@ -23,6 +26,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.request
 from pathlib import Path
@@ -61,10 +65,18 @@ def preparar_dados(destino: Path, ids: list[str] | None = None) -> list[str]:
 
 
 @contextlib.contextmanager
-def subir_app(dados: Path, porta: int = 8765, espera_s: int = 60) -> Iterator[str]:
-    """Sobe `streamlit run app/app.py` sobre a raiz de dados dada e devolve a URL base."""
+def subir_app(dados: Path, porta: int = 8765, espera_s: int = 60, log_dir: Path | None = None) -> Iterator[str]:
+    """Sobe `streamlit run app/app.py` sobre a raiz de dados dada e devolve a URL base.
+
+    O streamlit.log vai para `log_dir` (ou para uma pasta temporária): nunca para a pasta de dados nem para dentro do projeto.
+    """
+    pasta_log = Path(log_dir) if log_dir else Path(tempfile.mkdtemp(prefix="dqa_captura_"))
+    pasta_log = pasta_log.resolve()
+    if pasta_log == RAIZ or RAIZ in pasta_log.parents:
+        raise ValueError("a pasta do log deve ficar fora do projeto")
+    pasta_log.mkdir(parents=True, exist_ok=True)
     env = {**os.environ, "DQA_DADOS": str(dados)}
-    log = open(dados / "streamlit.log", "w", encoding="utf-8")
+    log = open(pasta_log / "streamlit.log", "w", encoding="utf-8")
     proc = subprocess.Popen(
         [sys.executable, "-m", "streamlit", "run", str(RAIZ / "app" / "app.py"), "--server.port", str(porta),
          "--server.headless", "true", "--browser.gatherUsageStats", "false"],
@@ -78,7 +90,7 @@ def subir_app(dados: Path, porta: int = 8765, espera_s: int = 60) -> Iterator[st
                     break
             time.sleep(0.5)
         else:
-            raise RuntimeError("o Streamlit não ficou pronto: veja streamlit.log")
+            raise RuntimeError(f"o Streamlit não ficou pronto: veja {pasta_log / 'streamlit.log'}")
         yield base
     finally:
         proc.terminate()
@@ -99,40 +111,109 @@ def esperar_estavel(pagina, espera_ms: int = 1200) -> None:
     pagina.wait_for_function(ESTAVEL, timeout=60000)
 
 
+SELETOR_APP = '[data-testid="stMain"]'
+SONO = ("gone to sleep", "get this app back up")   # página "Zzzz" do Streamlit Community Cloud (app hibernando)
+
+
+class AppDormindo(RuntimeError):
+    """O app no ar está hibernando: o script não o acorda."""
+
+
+def escopo(pagina, espera_ms: int = 30000):
+    """A página, ou o iframe, que contém o app. Localmente é a própria página; no Community Cloud pode ser um iframe."""
+    limite = time.time() + espera_ms / 1000
+    while True:
+        if pagina.locator(SELETOR_APP).count():
+            return pagina
+        for quadro in pagina.frames:
+            if quadro is not pagina.main_frame and quadro.locator(SELETOR_APP).count():
+                return quadro
+        if time.time() >= limite:
+            break
+        time.sleep(0.25)
+    raise RuntimeError("não achei o app (stMain) na página nem em iframes; quadros vistos: "
+                       + ", ".join(q.url for q in pagina.frames))
+
+
+def verificar_acordado(pagina, espera_ms: int = 15000) -> None:
+    """Espera o app aparecer; se aparecer a página de "app dormindo", para com uma mensagem clara. Não clica em nada."""
+    limite = time.time() + espera_ms / 1000
+    while True:
+        if any(m in pagina.inner_text("body").lower() for m in SONO):
+            raise AppDormindo('A vitrine está hibernando (página "This app has gone to sleep"). Acorde-a no navegador '
+                              "e rode de novo; o script não clica em nada.")
+        if pagina.locator(SELETOR_APP).count() or any(
+                q is not pagina.main_frame and q.locator(SELETOR_APP).count() for q in pagina.frames):
+            return
+        if time.time() >= limite:
+            return
+        time.sleep(0.5)
+
+
 def abrir_tela(pagina, base: str, tela: str, espera_ms: int = 800) -> None:
     pagina.goto(f"{base}/{URLS[tela]}")
-    pagina.wait_for_selector('[data-testid="stSidebar"]', timeout=30000)
-    pagina.wait_for_function(
+    verificar_acordado(pagina)
+    e = escopo(pagina)
+    e.wait_for_selector('[data-testid="stSidebar"]', timeout=30000)
+    e.wait_for_function(
         "() => { const m = document.querySelector('[data-testid=\"stMain\"]'); return m && m.innerText.trim().length > 20; }",
         timeout=30000)
-    pagina.wait_for_function("() => !document.querySelector('[data-testid=\"stStatusWidget\"]')", timeout=60000)
-    pagina.wait_for_timeout(espera_ms)   # fontes e CSS assentam
+    e.wait_for_function("() => !document.querySelector('[data-testid=\"stStatusWidget\"]')", timeout=60000)
+    e.wait_for_timeout(espera_ms)   # fontes e CSS assentam
 
 
 def ir_para(pagina, tela: str, espera_ms: int = 800) -> None:
     """Navega pela barra lateral (mantém a sessão do Streamlit; goto a perderia)."""
-    pagina.locator('[data-testid="stSidebar"] a', has_text=ROTULOS[tela]).first.click()
-    pagina.wait_for_timeout(espera_ms)
-    pagina.wait_for_function("() => !document.querySelector('[data-testid=\"stStatusWidget\"]')", timeout=60000)
-    pagina.wait_for_timeout(espera_ms)
+    e = escopo(pagina)
+    e.locator('[data-testid="stSidebar"] a', has_text=ROTULOS[tela]).first.click()
+    e.wait_for_timeout(espera_ms)
+    e.wait_for_function("() => !document.querySelector('[data-testid=\"stStatusWidget\"]')", timeout=60000)
+    e.wait_for_timeout(espera_ms)
 
 
 def abrir_execucao(pagina, indice: int = 0) -> None:
     """No Histórico, abre uma execução (vai para as Ocorrências, com a execução na sessão)."""
-    pagina.get_by_role("button", name="Abrir").nth(indice).click()
-    pagina.wait_for_timeout(2500)
+    e = escopo(pagina)
+    e.get_by_role("button", name="Abrir").nth(indice).click()
+    e.wait_for_timeout(2500)
 
 
 def fazer_upload(pagina, arquivos: list[Path], espera_ms: int = 3000) -> None:
-    pagina.set_input_files('input[type="file"]', [str(a) for a in arquivos])
-    pagina.wait_for_timeout(espera_ms)
+    e = escopo(pagina)
+    if not e.locator('input[type="file"]').count():
+        raise RuntimeError("campo de upload não encontrado na tela Análise")
+    e.set_input_files('input[type="file"]', [str(a) for a in arquivos])
+    e.wait_for_timeout(espera_ms)
 
 
-def capturar(pagina, caminho: Path) -> Path:
-    esperar_estavel(pagina)
+# a barra lateral e o conteúdo principal, para conferir por grep o que cada imagem mostra
+JS_TEXTO_TELA = """() => ['[data-testid="stSidebar"]', '[data-testid="stMain"]']
+  .map(s => document.querySelector(s)).filter(Boolean).map(e => e.innerText).join('\\n\\n')"""
+
+
+def capturar(pagina, caminho: Path, pagina_inteira: bool = False) -> Path:
+    """PNG do viewport (largura e altura exatas da janela) e, ao lado, o .txt com o texto visível (menu e conteúdo)."""
+    e = escopo(pagina)
+    esperar_estavel(e)
     caminho.parent.mkdir(parents=True, exist_ok=True)
-    pagina.screenshot(path=str(caminho), full_page=True)
+    texto = e.evaluate(JS_TEXTO_TELA)
+    pagina.screenshot(path=str(caminho), full_page=pagina_inteira)
+    caminho.with_suffix(".txt").write_text(texto, encoding="utf-8")
     return caminho
+
+
+def visitar(pagina, base: str, tela: str, com_upload: bool, material: list[Path]) -> bool:
+    """Abre a tela como a matriz faz. O upload (tela Análise) só acontece com `com_upload`; devolve se houve upload."""
+    if tela in ("inicio", "analise", "historico"):
+        abrir_tela(pagina, base, tela)
+    elif tela == "ocorrencias":
+        abrir_execucao(pagina)          # a partir do Histórico
+    else:
+        ir_para(pagina, tela)
+    if tela == "analise" and com_upload:
+        fazer_upload(pagina, material)
+        return True
+    return False
 
 
 # ---------------------------------------------------------------- medições
@@ -234,32 +315,32 @@ def esperado_da_tela(tela: str, com_upload: bool = False) -> dict:
     return comum
 
 
-def rodar_matriz(base: str, saida: Path, resolucoes=RESOLUCOES, telas=TELAS, esquema: str = "dark") -> list[dict]:
+def rodar_matriz(base: str, saida: Path, resolucoes=RESOLUCOES, telas=TELAS, esquema: str = "dark",
+                 com_upload: bool = True, pagina_inteira: bool = False, info: dict | None = None) -> list[dict]:
     from playwright.sync_api import sync_playwright
-    import pandas as pd
 
-    material = saida / "_upload"
-    material.mkdir(parents=True, exist_ok=True)
-    pd.DataFrame({"a": [1, 2, 3]}).to_parquet(material / "t_parquet.parquet")
-    pd.DataFrame({"a": [1, 2]}).to_csv(material / "t_csv.csv", index=False)
-    pd.DataFrame({"a": [1, 2]}).to_excel(material / "t_xlsx.xlsx", index=False)
+    material: list[Path] = []
+    if com_upload:
+        import pandas as pd
+
+        pasta = saida / "_upload"
+        pasta.mkdir(parents=True, exist_ok=True)
+        pd.DataFrame({"a": [1, 2, 3]}).to_parquet(pasta / "t_parquet.parquet")
+        pd.DataFrame({"a": [1, 2]}).to_csv(pasta / "t_csv.csv", index=False)
+        pd.DataFrame({"a": [1, 2]}).to_excel(pasta / "t_xlsx.xlsx", index=False)
+        material = sorted(pasta.glob("t_*"))
     linhas: list[dict] = []
     with sync_playwright() as p:
         navegador = p.chromium.launch()
         for largura, altura in resolucoes:
             pagina = navegador.new_page(viewport={"width": largura, "height": altura}, color_scheme=esquema)
             for tela in telas:
-                upload = tela == "analise"
-                if tela in ("inicio", "analise", "historico"):
-                    abrir_tela(pagina, base, tela)
-                elif tela == "ocorrencias":
-                    abrir_execucao(pagina)          # a partir do Histórico
-                else:
-                    ir_para(pagina, tela)
-                if upload:
-                    fazer_upload(pagina, sorted(material.glob("t_*")))
-                caminho = capturar(pagina, saida / ("" if esquema == "dark" else "claro") / f"{largura}x{altura}" / f"{tela}.png")
-                for m in medir(pagina, tela, esperado_da_tela(tela, upload)):
+                upload = visitar(pagina, base, tela, com_upload, material)
+                if info is not None:
+                    info["escopo"] = getattr(escopo(pagina), "url", None)
+                caminho = capturar(pagina, saida / ("" if esquema == "dark" else "claro") / f"{largura}x{altura}" / f"{tela}.png",
+                                   pagina_inteira=pagina_inteira)
+                for m in medir(escopo(pagina), tela, esperado_da_tela(tela, upload)):
                     linhas.append({"tela": tela, "resolucao": f"{largura}x{altura}", "esquema": esquema, "captura": str(caminho), **m})
             pagina.close()
         navegador.close()
@@ -269,29 +350,49 @@ def rodar_matriz(base: str, saida: Path, resolucoes=RESOLUCOES, telas=TELAS, esq
 def main(argv: list[str] | None = None) -> int:
     a = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     a.add_argument("--saida", required=True, help="pasta das capturas (fora do projeto)")
-    a.add_argument("--porta", type=int, default=8765)
+    a.add_argument("--url", default=None, help="captura um app já no ar (sem subir app local e sem upload)")
+    a.add_argument("--porta", type=int, default=None, help="porta do app local (padrão 8765; não vale com --url)")
     a.add_argument("--esquema", choices=("dark", "light"), default="dark", help="esquema de cores do navegador")
     a.add_argument("--resolucao", default=None, help="uma só resolução, ex.: 1440x780 (padrão: as três)")
     a.add_argument("--execucoes", default=None, help="ids de execuções a copiar, separados por vírgula")
     a.add_argument("--dados", default=None, help="raiz de dados pronta (padrão: cópia de data/execucoes)")
+    a.add_argument("--pagina-inteira", action="store_true", help="imagem da página inteira (padrão: só o viewport)")
     args = a.parse_args(argv)
+    if args.url and (args.porta is not None or args.dados or args.execucoes):
+        a.error("--url não combina com --porta, --dados nem --execucoes (o app já está no ar)")
     saida = Path(args.saida).resolve()
     if saida == RAIZ or RAIZ in saida.parents:
         raise SystemExit("A pasta de saída deve ficar fora do projeto.")
     saida.mkdir(parents=True, exist_ok=True)
-    dados = Path(args.dados) if args.dados else saida / "_dados"
-    if not args.dados:
-        shutil.rmtree(dados, ignore_errors=True)
-        dados.mkdir(parents=True)
-        print("execuções copiadas:", preparar_dados(dados, args.execucoes.split(',') if args.execucoes else None), flush=True)
-    with subir_app(dados, args.porta) as base:
-        res = (tuple(int(x) for x in args.resolucao.split("x")),) if args.resolucao else RESOLUCOES
-        linhas = rodar_matriz(base, saida, res, esquema=args.esquema)
+    res = (tuple(int(x) for x in args.resolucao.split("x")),) if args.resolucao else RESOLUCOES
+    info: dict = {}
+    log: Path | None = None
+    if args.url:
+        base = args.url.rstrip("/")
+        linhas = rodar_matriz(base, saida, res, esquema=args.esquema, com_upload=False,
+                              pagina_inteira=args.pagina_inteira, info=info)
+    else:
+        porta = args.porta or 8765
+        dados = Path(args.dados) if args.dados else saida / "_dados"
+        if not args.dados:
+            shutil.rmtree(dados, ignore_errors=True)
+            dados.mkdir(parents=True)
+            print("execuções copiadas:", preparar_dados(dados, args.execucoes.split(',') if args.execucoes else None), flush=True)
+        log = saida / "streamlit.log"
+        print(f"log do Streamlit: {log}", flush=True)
+        with subir_app(dados, porta, log_dir=saida) as base:
+            linhas = rodar_matriz(base, saida, res, esquema=args.esquema, com_upload=True,
+                                  pagina_inteira=args.pagina_inteira, info=info)
     (saida / f"medicoes_{args.esquema}.json").write_text(json.dumps(linhas, ensure_ascii=False, indent=2), encoding="utf-8")
+    imagens = sorted({m["captura"] for m in linhas})
+    resumo = {"url": base, "log": str(log) if log else None, "escopo": info.get("escopo"), "esquema": args.esquema,
+              "resolucoes": [f"{w}x{h}" for w, h in res], "pagina_inteira": args.pagina_inteira, "imagens": imagens,
+              "textos": [str(Path(i).with_suffix(".txt")) for i in imagens]}
+    (saida / "resumo_captura.json").write_text(json.dumps(resumo, ensure_ascii=False, indent=2), encoding="utf-8")
     falhas = [m for m in linhas if not m["ok"]]
     for m in falhas:
         print(f"FALHOU {m['resolucao']} {m['tela']}: {m['medida']} {m['detalhe']}")
-    print(f"{len(linhas) - len(falhas)}/{len(linhas)} medições ok; capturas em {saida}")
+    print(f"{len(linhas) - len(falhas)}/{len(linhas)} medições ok; capturas em {saida}; resumo em {saida / 'resumo_captura.json'}")
     return 1 if falhas else 0
 
 
