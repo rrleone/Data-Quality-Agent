@@ -1,0 +1,24 @@
+# API do Data Quality Agent. Só em 127.0.0.1. Token opcional: DQA_TOKEN=... docker compose up -d (vazio = API aberta;
+# sem TLS o token só serve em 127.0.0.1).
+services:
+  api:
+    build: .
+    image: dqa-api:local
+    ports:
+      - "127.0.0.1:${DQA_PORTA:-8000}:8000"
+    volumes:
+      - dados:/dados
+    environment:
+      DQA_DADOS: /dados
+      DQA_LOG: stderr
+      DQA_TOKEN: ${DQA_TOKEN:-}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request, sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/saude', timeout=3).status == 200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  dados:

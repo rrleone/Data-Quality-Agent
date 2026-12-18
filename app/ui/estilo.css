@@ -1,0 +1,412 @@
+/* Estilo do app do Data Quality Agent (docs/interface/ESPECIFICACAO.md, seção 2).
+ *
+ * Cores e fontes base vêm de .streamlit/config.toml. Aqui ficam só os blocos próprios
+ * (classes dqa-*, renderizadas por app/ui/componentes.py) e os contêineres com chave
+ * (classe .st-key-<chave>, gerada pelo Streamlit para st.container(key=...)).
+ *
+ * Seletores internos do Streamlit (data-testid) só onde não há alternativa; estão
+ * todos reunidos no fim do arquivo, comentados um a um.
+ */
+
+:root {
+  --dqa-brilho: .9;  /* multiplica a opacidade de todo brilho verde-azulado (halos, sombras luminosas, arcos); ajuste aqui */
+  --dqa-fundo: #031B1C;
+  --dqa-superficie: #0F3032;
+  --dqa-cartao: #0A2627;
+  --dqa-superficie-2: #123536;
+  --dqa-borda: #1F4A4B;
+  --dqa-borda-2: #527674;
+  --dqa-primaria: #00A99A;
+  --dqa-destaque: #19E0CC;
+  --dqa-texto: #E8F0EF;
+  --dqa-texto-2: #D2E3E1;
+  --dqa-rotulo: #9DB8B5;
+  --dqa-erro: #FF8A80;
+  --dqa-alerta: #FFC857;
+  --dqa-observacao: #8EC5FF;
+  --dqa-positivo: #2EE59D;
+  --dqa-titulo: Montserrat, Inter, system-ui, sans-serif;
+}
+
+/* ---------------------------------------------------------------- tipografia */
+
+.dqa-sobretitulo { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: .14em; color: var(--dqa-destaque); }
+.dqa-rotulo { color: var(--dqa-rotulo); }
+
+/* Cabeçalho das telas de trabalho: "Passo 1 de 4" + título */
+.dqa-passo { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: .14em; color: var(--dqa-destaque); text-transform: uppercase; }
+.dqa-titulo-tela { margin: 2px 0 0; font-family: var(--dqa-titulo); font-size: 38px; font-weight: 800; color: var(--dqa-texto); }
+
+/* Título de seção com a barrinha vertical à esquerda */
+.dqa-secao { margin: 8px 0 4px; display: flex; align-items: center; gap: 14px; font-family: var(--dqa-titulo); font-size: 28px; font-weight: 700; color: var(--dqa-texto); }
+.dqa-secao::before { content: ""; flex: none; width: 8px; height: 32px; border-radius: 4px; background: var(--dqa-destaque); }
+.dqa-secao-linha { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; }
+.dqa-secao-info { margin: 0; font-size: 15px; color: var(--dqa-rotulo); }
+
+.dqa-divisoria { border: 0; border-top: 1px solid var(--dqa-borda); margin: 18px 0; }
+
+/* O markdown do Streamlit fixa tamanho e margem de todo <p>; as classes próprias precisam vencer. */
+p.dqa-sobretitulo, p.dqa-passo { font-size: 14px !important; margin: 0 !important; }
+p.dqa-secao-info { font-size: 15px !important; margin: 0 !important; }
+p.dqa-cartao-rotulo, p.dqa-cartao-detalhe { font-size: 14px !important; margin: 0 !important; }
+p.dqa-cartao-valor { font-size: 32px !important; margin: 6px 0 2px !important; line-height: 1.2 !important; }
+.dqa-destaques p { font-size: 15px !important; margin: 0 !important; }
+.dqa-convite p { font-size: 16px !important; margin: 0 !important; }
+p.dqa-autor-area { font-size: 16px !important; margin: 0 0 12px !important; }
+p.dqa-autor-bio { font-size: 16px !important; margin: 0 0 22px !important; }
+
+/* ---------------------------------------------------------------- acabamento dos protótipos (Início e Sobre) */
+
+/* Texto com gradiente: "metal" (branco para cinza-azulado) e "ciano" (verde-azulado) */
+.dqa-metal { background: linear-gradient(180deg, #FFFFFF 0%, #E3ECEC 50%, #9FB2B4 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.dqa-ciano { background: linear-gradient(180deg, #8FFFF3 0%, #19E0CC 60%, #00A99A 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@keyframes pulso { 0%, 100% { opacity: calc(.55 * var(--dqa-brilho)); } 50% { opacity: calc(1 * var(--dqa-brilho)); } }
+@keyframes corre { to { stroke-dashoffset: -60; } }
+.dqa-pulso { animation: pulso 5s ease-in-out infinite; }
+.dqa-corre { stroke-dasharray: 2 8; animation: corre 3s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .dqa-pulso, .dqa-corre { animation: none; } }
+
+/* ---------------------------------------------------------------- Início (vitrine) */
+
+/* Cabeçalho: contêiner com chave "dqa_cabecalho_texto" com a barra luminosa à esquerda */
+.st-key-dqa_cabecalho_texto { position: relative; padding-left: 31px; gap: 0 !important; }
+.st-key-dqa_cabecalho_texto::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; border-radius: 3px; background: linear-gradient(180deg, #8FFFF3, #00A99A); box-shadow: 0 0 16px rgba(25, 224, 204, calc(.8 * var(--dqa-brilho))); }
+h1.dqa-titulo-vitrine { margin: 0; padding: 0 !important; font-family: var(--dqa-titulo); font-size: 52px; font-weight: 800; line-height: 1.1; letter-spacing: -.005em; }
+.dqa-brilho { filter: drop-shadow(0 0 12px rgba(25, 224, 204, calc(.45 * var(--dqa-brilho)))); }
+p.dqa-subtitulo-vitrine { margin: 14px 0 0 !important; max-width: 640px; font-family: var(--dqa-titulo); font-size: 22px !important; font-weight: 600; line-height: 1.4; color: var(--dqa-destaque); }
+p.dqa-determinismo { margin: 10px 0 0 !important; max-width: 640px; font-size: 14px !important; line-height: 1.5; color: var(--dqa-texto-2); }
+.st-key-dqa_cabecalho_acoes { margin-top: 22px; gap: 22px !important; }
+.st-key-inicio_ver_entrega button { padding: 0 !important; min-height: 0 !important; }
+.st-key-inicio_ver_entrega button p { color: var(--dqa-destaque) !important; font-size: 15px !important; font-weight: 600; }
+.st-key-inicio_ver_entrega button:hover p { color: #7FF3E7 !important; }
+.st-key-dqa_cabecalho_acoes [data-testid="stBaseButton-primary"] { height: 48px; padding: 0 24px; border-radius: 12px; background: linear-gradient(180deg, #14C2B2, #00A99A); box-shadow: 0 0 24px rgba(25, 224, 204, calc(.4 * var(--dqa-brilho))), inset 0 1px 0 rgba(255, 255, 255, .3); }
+
+/* Símbolo com halo pulsante: contêiner com chave "dqa_simbolo" */
+.st-key-dqa_simbolo { position: relative; }
+.st-key-dqa_simbolo::before { content: ""; position: absolute; inset: -20px; border-radius: 140px; background: radial-gradient(circle, rgba(25, 224, 204, .28) 0%, rgba(25, 224, 204, .08) 45%, rgba(25, 224, 204, 0) 70%); animation: pulso 5s ease-in-out infinite; pointer-events: none; }
+.st-key-dqa_simbolo img { position: relative; filter: drop-shadow(0 0 18px rgba(25, 224, 204, calc(.35 * var(--dqa-brilho)))); }
+
+/* Faixa dos 3 selos (evidências medidas) */
+.dqa-evidencias { display: flex; margin: 20px 0 4px; border-radius: 14px; background: linear-gradient(180deg, #0F3032, #0A2627); border: 2px solid var(--dqa-primaria); box-shadow: 0 0 26px rgba(25, 224, 204, calc(.16 * var(--dqa-brilho))), inset 0 1px 0 rgba(143, 255, 243, calc(.15 * var(--dqa-brilho))); }
+.dqa-evidencia { flex: 1; min-width: 0; padding: 15px 24px; }
+.dqa-evidencia + .dqa-evidencia { border-left: 1px solid var(--dqa-borda-2); }
+.dqa-evidencia-valor { font-family: var(--dqa-titulo); font-weight: 800; font-size: clamp(26px, 2.4vw, 34px); line-height: 1; }
+.dqa-evidencia-frase { margin-top: 7px; font-size: 14px; font-weight: 600; }
+.dqa-evidencia-letra { margin-top: 3px; font-size: 12px; color: var(--dqa-rotulo); }
+p.dqa-legenda-leitura { margin: 8px 0 0 !important; max-width: none !important; font-size: 12px !important; line-height: 1.5; color: var(--dqa-rotulo); }
+p.dqa-legenda-sobre { margin: 6px 0 18px !important; max-width: none !important; font-size: 13.5px !important; line-height: 1.55; color: var(--dqa-texto-2); }
+
+/* Cartões do resultado, mais compactos (a dobra de 1440x780 termina neles) */
+.dqa-cartoes-compactos .dqa-cartao { padding: 14px 18px; }
+/* mesmo espaço (16 px) que há entre os cartões; padding porque a margin colapsa no contêiner do Streamlit */
+.dqa-paineis-resultado { padding-top: 16px; }
+.dqa-cartoes-compactos p.dqa-cartao-valor { font-size: 28px !important; font-weight: 800; margin: 6px 0 4px !important; }
+
+/* ---------------------------------------------------------------- Como funciona */
+
+.dqa-passos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.dqa-passos li { display: flex; gap: 14px; align-items: flex-start; padding: 0 14px; border-left: 1px solid var(--dqa-borda); }
+.dqa-passos li:first-child { padding-left: 0; border-left: 0; }
+.dqa-passos li:last-child { padding-right: 0; }
+.dqa-passo-numero { flex: none; width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--dqa-destaque); box-shadow: 0 0 14px rgba(25, 224, 204, calc(.45 * var(--dqa-brilho))), inset 0 0 10px rgba(25, 224, 204, calc(.2 * var(--dqa-brilho))); color: var(--dqa-destaque); font-family: var(--dqa-titulo); font-weight: 700; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+.dqa-passo-nome { display: block; font-family: var(--dqa-titulo); font-size: 17px; font-weight: 700; color: var(--dqa-texto); }
+.dqa-passo-texto { font-size: 13px; color: var(--dqa-texto-2); line-height: 1.35; }
+/* Seções compactas da Início: título menor e divisórias mais próximas */
+.dqa-compacta .dqa-secao, h2.dqa-secao.dqa-compacta { font-size: 24px; margin: 0 0 2px; }
+h2.dqa-secao.dqa-compacta::before { height: 26px; }
+.dqa-divisoria.dqa-compacta { margin: 10px 0; }
+
+/* ---------------------------------------------------------------- cartões */
+
+.dqa-cartoes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.dqa-cartao { background: var(--dqa-cartao); border: 2px solid var(--dqa-primaria); border-radius: 14px; padding: 18px; box-shadow: 0 0 18px rgba(25, 224, 204, calc(.12 * var(--dqa-brilho))); }
+.dqa-cartao-rotulo { margin: 0; font-size: 14px; color: var(--dqa-rotulo); }
+.dqa-cartao-valor { margin: 6px 0 2px; font-family: var(--dqa-titulo); font-size: 32px; font-weight: 700; color: var(--dqa-texto); }
+.dqa-cartao-detalhe { margin: 0; font-size: 14px; color: var(--dqa-rotulo); }
+
+.dqa-painel { overflow-x: auto; background: var(--dqa-cartao); border: 2px solid var(--dqa-primaria); border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; height: 100%; box-sizing: border-box; }
+.dqa-painel h3 { margin: 0; font-family: Inter, system-ui, sans-serif; font-size: 17px; font-weight: 600; color: var(--dqa-texto); padding: 0; }
+.dqa-paineis { display: flex; flex-wrap: wrap; gap: 16px; }
+.dqa-paineis > * { flex: 1 1 300px; }
+/* Painel com tabela: nunca menor que o conteúdo (nenhuma coluna cortada); se faltar espaço, quebra de linha */
+.dqa-paineis > .dqa-painel-tabela { flex: 2 1 auto; min-width: min-content; }
+
+/* Barras (ocorrências por categoria) */
+.dqa-barra { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.dqa-barra-nome { width: 150px; color: var(--dqa-texto); }
+.dqa-barra-fundo { flex: 1; height: 10px; border-radius: 5px; background: var(--dqa-superficie-2); }
+.dqa-barra-valor { display: block; height: 10px; border-radius: 5px; background: var(--dqa-destaque); box-shadow: 0 0 8px rgba(25, 224, 204, calc(.6 * var(--dqa-brilho))); }
+.dqa-barra-numero { width: 44px; text-align: right; }
+
+/* Destaques (frases geradas dos números) */
+.dqa-destaques { background: #0B2A26; border: 2px solid var(--dqa-positivo); border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 0 16px rgba(46, 229, 157, calc(.25 * var(--dqa-brilho))); height: 100%; box-sizing: border-box; }
+.dqa-destaques h3 { margin: 0; font-family: var(--dqa-titulo); font-size: 20px; font-weight: 700; color: var(--dqa-positivo); padding: 0; }
+.dqa-destaques p { margin: 0; font-size: 15px; line-height: 1.5; color: #D6EFE7; }
+
+/* Convite (sem nenhuma execução) */
+.dqa-convite { background: var(--dqa-cartao); border: 2px dashed var(--dqa-primaria); border-radius: 14px; padding: 28px; display: flex; flex-direction: column; gap: 8px; }
+.dqa-convite h3 { margin: 0; font-family: var(--dqa-titulo); font-size: 24px; font-weight: 700; color: var(--dqa-texto); padding: 0; }
+.dqa-convite p { margin: 0; font-size: 16px; color: var(--dqa-texto-2); }
+
+/* Tabelas HTML simples */
+.dqa-tabela { border-collapse: separate; border-spacing: 0; width: 100%; }
+.dqa-tabela th, .dqa-tabela td { border-bottom: 1px solid var(--dqa-borda); padding: 9px 12px; text-align: left; font-size: 14px; color: var(--dqa-texto); }
+.dqa-tabela thead th { color: var(--dqa-rotulo); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+.dqa-tabela td.num, .dqa-tabela th.num { text-align: right; }
+
+/* Cores de severidade (sempre nesta ordem: erro, alerta, observação) */
+.dqa-erro { color: var(--dqa-erro); }
+.dqa-alerta { color: var(--dqa-alerta); }
+.dqa-observacao { color: var(--dqa-observacao); }
+.dqa-positivo { color: var(--dqa-positivo); }
+.dqa-destaque { color: var(--dqa-destaque); }
+
+/* ---------------------------------------------------------------- Sobre (vitrine, 7_Sobre.html) */
+
+.dqa-abertura-etiqueta { font-family: var(--dqa-titulo); font-weight: 700; font-size: 13px; letter-spacing: .2em; color: var(--dqa-destaque); }
+h1.dqa-abertura-titulo { margin: 12px 0 0; padding: 0 !important; font-family: var(--dqa-titulo); font-weight: 800; font-size: 40px; line-height: 1.2; }
+p.dqa-abertura-texto { margin: 16px 0 0 !important; max-width: 780px; font-size: 16px !important; line-height: 1.65; color: var(--dqa-texto-2); }
+h2.dqa-secao-grande { font-size: 26px; margin: 0 0 6px; }
+h2.dqa-secao-grande::before { width: 5px; height: 26px; border-radius: 3px; box-shadow: 0 0 10px rgba(25, 224, 204, calc(.8 * var(--dqa-brilho))); }
+
+/* Cartões "O que o DQA faz de diferente" */
+.dqa-diferenciais { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.dqa-diferencial { padding: 18px 22px; border-radius: 14px; background: linear-gradient(180deg, #0F3032, #0A2627); border: 2px solid var(--dqa-primaria); box-shadow: 0 0 22px rgba(25, 224, 204, calc(.14 * var(--dqa-brilho))), inset 0 1px 0 rgba(143, 255, 243, calc(.15 * var(--dqa-brilho))); }
+/* em janelas de ~780 px de altura o título das dimensões cairia colado na borda de baixo: desce só nessa faixa */
+@media (min-height: 740px) and (max-height: 820px) { .st-key-dqa_sobre_dimensoes { padding-top: 70px; } }
+.dqa-diferencial-valor { font-family: var(--dqa-titulo); font-weight: 800; font-size: clamp(17px, 1.45vw, 24px); }
+.dqa-diferencial-titulo { margin-top: 8px; font-family: var(--dqa-titulo); font-weight: 700; font-size: 16px; }
+.dqa-diferencial-texto { margin-top: 6px; font-size: 13.5px; line-height: 1.55; color: var(--dqa-texto-2); }
+
+/* Cartões "Como o DQA verifica cada dimensão" */
+.dqa-dimensoes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+.dqa-dimensao { padding: 18px; border-radius: 14px; background: var(--dqa-cartao); border: 2px solid var(--dqa-primaria); }
+.dqa-dimensao-nome { font-family: var(--dqa-titulo); font-weight: 700; font-size: 16px; color: var(--dqa-destaque); }
+.dqa-dimensao-texto { margin-top: 8px; font-size: 13.5px; line-height: 1.5; color: var(--dqa-texto-2); }
+.dqa-dimensao-rotulo { margin-top: 14px; font-size: 11px; font-weight: 600; letter-spacing: .12em; color: var(--dqa-rotulo); }
+.dqa-dimensao-exemplo { margin-top: 4px; font-size: 13px; color: var(--dqa-texto); }
+.dqa-dimensao-teste { margin-top: 10px; font-size: 12.5px; color: var(--dqa-rotulo); }
+.dqa-dimensao-teste strong { font-family: var(--dqa-titulo); font-weight: 700; color: var(--dqa-destaque); }
+@media (max-width: 1100px) { .dqa-diferenciais { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dqa-dimensoes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* até 1366 px: o selo do Início e o cartão de volume do Sobre ('com autoverificação') cabem em uma linha */
+@media (max-width: 1366px) {
+  .dqa-evidencia-frase, .dqa-diferencial-texto { font-size: 12px; }
+}
+
+/* Cartão do autor (sem foto: o monograma já fica no menu lateral) */
+.dqa-autor-cartao { margin-top: 36px; padding: 30px 34px; border-radius: 18px; background: linear-gradient(180deg, #0F3032, #0A2627); border: 2px solid var(--dqa-primaria); box-shadow: 0 0 34px rgba(25, 224, 204, calc(.18 * var(--dqa-brilho))), inset 0 1px 0 rgba(143, 255, 243, calc(.18 * var(--dqa-brilho))); }
+.dqa-autor-etiqueta { font-family: var(--dqa-titulo); font-weight: 700; font-size: 13px; letter-spacing: .2em; color: var(--dqa-destaque); }
+.dqa-autor-nome { margin-top: 6px; font-family: var(--dqa-titulo); font-weight: 800; font-size: 34px; }
+.dqa-autor-area { margin-top: 4px; font-family: var(--dqa-titulo); font-weight: 600; font-size: 14px; letter-spacing: .14em; color: var(--dqa-texto-2); }
+p.dqa-autor-bio { margin: 12px 0 0 !important; max-width: 760px; font-size: 15px !important; line-height: 1.6; color: var(--dqa-texto-2); }
+.dqa-projetos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+.dqa-projeto { padding: 12px 16px; border-radius: 12px; background: var(--dqa-cartao); border: 1px solid var(--dqa-borda-2); }
+.dqa-projeto strong { display: block; font-family: var(--dqa-titulo); font-weight: 800; font-size: 15px; }
+.dqa-projeto span { display: block; margin-top: 3px; font-size: 13px; color: var(--dqa-texto-2); }
+.dqa-autor-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+.dqa-link-principal { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 22px; border-radius: 10px; font-weight: 600; font-size: 14px; text-decoration: none !important; }
+.dqa-link-principal svg { flex: none; }
+.dqa-link-principal:hover { filter: brightness(1.08); }
+.dqa-link-principal { background: linear-gradient(180deg, #14C2B2, #00A99A); color: #02201E !important; box-shadow: 0 0 18px rgba(25, 224, 204, calc(.35 * var(--dqa-brilho))); }
+
+/* ---------------------------------------------------------------- rodapé e decoração */
+
+.dqa-rodape {
+  border-top: 1px solid var(--dqa-borda); padding: 18px 0 8px; text-align: center;
+  font-family: var(--dqa-titulo); font-size: 12px; font-weight: 600; letter-spacing: .24em; color: var(--dqa-rotulo);
+}
+.dqa-credito { text-align: center; font-size: 12px; line-height: 1.5; color: var(--dqa-rotulo); padding: 0 0 14px; }
+.dqa-faixa-modo { margin: 0 0 12px; padding: 8px 14px; font-size: 14px; font-weight: 600; color: var(--dqa-texto); background: var(--dqa-superficie); border: 1px solid var(--dqa-destaque); border-radius: 8px; }
+.dqa-demonstracao { margin: 20px 0 14px; padding: 8px 14px; font-size: 14px; color: var(--dqa-texto-2); background: var(--dqa-superficie); border: 1px solid var(--dqa-borda); border-left: 3px solid var(--dqa-primaria); border-radius: 8px; }
+.dqa-rodape-duplo { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; text-align: left; }
+.dqa-arcos { position: absolute; right: 0; top: 0; width: 1180px; max-width: none; height: 520px; z-index: -1; pointer-events: none; }
+.dqa-ancora-arcos { position: relative; height: 0; overflow: visible; }
+
+/* Espaço reservado de imagem que ainda não existe (logo, símbolo; o monograma não usa) */
+.dqa-reservado { width: 100%; border-radius: 10px; background: var(--dqa-superficie); }
+
+/* ---------------------------------------------------------------- menu lateral */
+
+/* Contêiner com chave "dqa_lateral" (ESPECIFICACAO.md, seção 3): logo na largura do menu, itens
+   centralizados entre duas divisórias e monograma na base. Ocupa a altura da janela. Os filhos são
+   os wrappers do Streamlit: 1 = logo, 2 = menu, 3 = monograma. */
+.st-key-dqa_lateral { display: flex; flex-direction: column; min-height: calc(100vh - 96px); }
+/* Logo com sangria: ocupa a largura útil do menu (o wrapper da imagem traz max-width e width inline) */
+.st-key-dqa_lateral > div:first-child { width: calc(100% + 28px) !important; margin: 0 -14px; }
+.st-key-dqa_lateral > div:first-child, .st-key-dqa_lateral > div:first-child * { max-width: none !important; }
+.st-key-dqa_lateral > div:first-child > *, .st-key-dqa_lateral > div:first-child img { width: 100% !important; height: auto !important; }
+.st-key-dqa_lateral > div:nth-child(2) { flex: 1 1 auto; }
+/* Contêiner com chave "dqa_menu": itens centralizados na altura, entre duas divisórias */
+.st-key-dqa_menu { height: 100%; justify-content: center; gap: 12px !important; padding: 20px 0; border-top: 1px solid var(--dqa-borda); border-bottom: 1px solid var(--dqa-borda); box-sizing: border-box; }
+.st-key-dqa_menu a { min-height: 56px; padding: 0 18px !important; border-radius: 12px; display: flex; align-items: center; gap: 14px; text-decoration: none; }
+.st-key-dqa_menu a p, .st-key-dqa_menu a span { font-size: 20px !important; color: var(--dqa-texto); }
+.st-key-dqa_menu a:hover { background: var(--dqa-superficie-2); }
+/* Item da tela atual: contêiner com chave "dqa_menu_ativo" */
+.st-key-dqa_menu_ativo a { background: linear-gradient(180deg, #14C2B2, #00A99A) !important; box-shadow: 0 0 22px rgba(25, 224, 204, calc(.35 * var(--dqa-brilho))), inset 0 1px 0 rgba(255, 255, 255, .25); }
+.st-key-dqa_menu_ativo a p, .st-key-dqa_menu_ativo a span { color: var(--dqa-fundo) !important; font-weight: 600; }
+/* Monograma: 195 px, menor que o logo (só existe se o arquivo existir). Fica numa zona de altura fixa que vai do traço
+   da divisória do menu até a linha verde da onda (a caixa da onda começa ~66 px acima da linha; o menu já reserva
+   68 px embaixo, então -28 px leva a base da zona à linha), com o desenho centralizado: as folgas visíveis de cima e
+   de baixo ficam iguais em qualquer altura de janela. */
+.st-key-dqa_lateral > div:nth-child(3) { width: 195px !important; align-self: center; height: 214px; margin-top: -16px; margin-bottom: -28px; }
+.st-key-dqa_monograma { justify-content: center; height: 100%; }
+/* janelas baixas: o menu compacta um pouco para o monograma não encostar na onda */
+@media (max-height: 840px) { .st-key-dqa_menu { gap: 4px !important; padding: 12px 0; } .st-key-dqa_menu a { min-height: 48px; } }
+.st-key-dqa_lateral > div:nth-child(3) img { width: 100% !important; }
+
+/* ---------------------------------------------------------------- seletores internos (data-testid)
+ * Usados só porque o Streamlit não oferece opção equivalente.
+ */
+
+/* Largura do menu lateral (~260 px): não há opção de largura para st.sidebar. */
+section[data-testid="stSidebar"] { width: 270px !important; min-width: 270px !important; background: linear-gradient(180deg, #082826 0%, #031B1C 100%); border-right: 1px solid var(--dqa-borda); }
+/* Onda decorativa na base do menu lateral (SVG embutido, sem arquivo) */
+section[data-testid="stSidebar"] { position: relative; }
+section[data-testid="stSidebar"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 110px; pointer-events: none;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 270 120' preserveAspectRatio='none'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='0'><stop offset='0' stop-color='%2319E0CC' stop-opacity='.55'/><stop offset='1' stop-color='%2319E0CC' stop-opacity='0'/></linearGradient></defs><path d='M0 70 C 80 40, 160 110, 270 80 V120 H0z' fill='url(%23g)' opacity='.35'/><path d='M0 70 C 80 40, 160 110, 270 80' fill='none' stroke='%2319E0CC' stroke-width='2' opacity='.8'/></svg>") no-repeat bottom / 100% 100%; }
+/* Ícone dos itens do menu com o mesmo tamanho do texto (20 px). */
+.st-key-dqa_menu [data-testid="stIconMaterial"] { font-size: 24px !important; }
+/* Margem do conteúdo principal mais próxima do protótipo (36 px / 48 px). */
+[data-testid="stMainBlockContainer"] { padding-top: 28px; padding-bottom: 0; padding-left: 3rem; padding-right: 3rem; max-width: 1600px; position: relative; z-index: 0;
+  min-height: 100vh; display: flex; flex-direction: column; box-sizing: border-box; }
+/* Rodapé no fim da janela (sticky footer, sem posição fixa): o bloco de conteúdo cresce e só o contêiner do
+   rodapé leva margin-top: auto, então o espaço que sobra numa página curta fica todo acima do rodapé. */
+[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] { flex: 1 1 auto; }
+[data-testid="stLayoutWrapper"]:has(> .st-key-dqa_rodape) { margin-top: auto; padding-top: 12px; }  /* 16 px do gap + 12 px = 28 px mínimos */
+.st-key-dqa_rodape [data-testid="stMarkdownContainer"] { margin-bottom: 0 !important; }
+/* Topo do cabeçalho na altura do topo do logo do menu (28 px nos dois). O cabeçalho nativo do menu
+   (botão de recolher) sai do fluxo; o contêiner do CSS não ocupa linha; o dos arcos fica solto. */
+/* a barra superior do Streamlit fica transparente: o conteúdo começa em 28 px, por baixo dela */
+[data-testid="stHeader"] { background: transparent; }
+[data-testid="stSidebarHeader"] { position: absolute; top: 0; right: 0; width: auto; height: auto; z-index: 3; }
+[data-testid="stSidebarUserContent"] { padding-top: 28px; }
+[data-testid="stElementContainer"]:has(style) { display: none; }
+[data-testid="stElementContainer"]:has(.dqa-ancora-arcos) { position: absolute; left: 0; right: 0; top: 0; height: 0; }
+/* pontilhado animado da base do menu: cobre a mesma caixa de 110 px da onda e segue a curva dela */
+[data-testid="stElementContainer"]:has(.dqa-ancora-onda) { position: absolute; left: 0; right: 0; bottom: 0; height: 110px; pointer-events: none; }
+.dqa-ancora-onda, .dqa-onda-pontilhada { display: block; width: 100%; height: 110px; }
+.dqa-onda-pontilhada path { vector-effect: non-scaling-stroke; }
+/* Texto corrido com no máximo ~80 caracteres por linha (leitura confortável em tela larga) */
+[data-testid="stMarkdownContainer"] p { max-width: 80ch; }
+[data-testid="stCaptionContainer"] { max-width: 80ch; }
+/* Botão principal (type="primary"): texto escuro sobre #00A99A, como os botões do protótipo;
+   o tema só define a cor de fundo. */
+[data-testid="stBaseButton-primary"], [data-testid="stBaseButton-primary"] p { color: #031B1C !important; font-weight: 700; }
+
+/* Upload (st.file_uploader): o Streamlit não traduz os textos do botão ("Upload") e da dica ("200MB per file").
+   Só o botão da área de arrastar (stBaseButton-secondary, que existe com o uploader vazio) e a dica têm o
+   texto original com tamanho 0 e o português entrando por ::after. Os botões dos chips de arquivo
+   (stBaseButton-minimal, remover) e o de acrescentar (borderlessIcon) não são tocados.
+   O limite de 200 MB é o padrão do servidor (server.maxUploadSize). */
+[data-testid="stFileUploaderDropzone"] button[data-testid="stBaseButton-secondary"] { font-size: 0 !important; }
+[data-testid="stFileUploaderDropzone"] button[data-testid="stBaseButton-secondary"] * { font-size: 0 !important; }
+[data-testid="stFileUploaderDropzone"] button[data-testid="stBaseButton-secondary"] [data-testid="stIconMaterial"] { font-size: 20px !important; }
+[data-testid="stFileUploaderDropzone"] button[data-testid="stBaseButton-secondary"]::after { content: "Escolher arquivos"; font-size: 14px; font-weight: 600; }
+[data-testid="stFileUploaderDropzoneInstructions"] * { font-size: 0 !important; }
+[data-testid="stFileUploaderDropzoneInstructions"]::after { content: "até 200 MB por arquivo · CSV, Parquet, XLS ou XLSX"; font-size: 14px; color: var(--dqa-rotulo); }
+
+/* Chips do uploader: o ícone muda por tipo (o .parquet ganha o genérico) e o tamanho vem em inglês ("1.6KB").
+   A lista "Arquivos enviados" mostra o formato e o tamanho de todos do mesmo jeito; o chip fica com o nome e o remover. */
+[data-testid="stFileChip"] > div:first-child { display: none !important; }
+[data-testid="stFileChipName"] + div { display: none !important; }
+
+/* ---------------------------------------------------------------- Regras */
+p.dqa-subsecao { margin: 14px 0 6px !important; font-family: Inter, system-ui, sans-serif; font-size: 17px !important; font-weight: 600; color: var(--dqa-texto); }
+/* Regras: as duas colunas começam na mesma linha (mesma altura da linha de título), as duas caixas de YAML têm a
+   mesma altura (definida em regras.py) e a mesma tipografia. */
+.st-key-regras_cab_sugestao, .st-key-regras_cab_aprovadas { min-height: 80px; align-items: center; flex-wrap: nowrap; }
+.st-key-regras_cab_sugestao h2, .st-key-regras_cab_aprovadas h2 { white-space: nowrap; }
+/* o texto pequeno (conjunto, "só leitura") ocupa o que sobra e quebra em até duas linhas (sem reticências); o seletor fica à direita */
+.st-key-regras_cab_sugestao > div:nth-child(2), .st-key-regras_cab_aprovadas > div:nth-child(2) { flex: 1 1 0; min-width: 0; }
+.st-key-regras_cab_sugestao > div:nth-child(2), .st-key-regras_versao_grupo { text-align: right; }
+.st-key-regras_cab_sugestao > div:nth-child(2) { min-width: 130px; }  /* o rótulo quebra em duas linhas, sem cortar */
+.st-key-regras_versao_grupo { align-items: flex-end; gap: 2px !important; }
+.st-key-regras_versao_grupo [data-testid="stMarkdownContainer"] { margin-bottom: 0 !important; }  /* o markdown do Streamlit tem margem inferior de -1rem */
+.st-key-regras_caixa_sugestao pre, .st-key-regras_caixa_sugestao code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; line-height: 1.5; }
+p.dqa-conjunto-pequeno { font-size: 12px !important; margin: 0 !important; white-space: normal; overflow-wrap: anywhere; max-width: none !important; }  /* quebra em duas linhas, sem reticências */
+/* Editor das regras (text_area com chave "regras_texto"): monoespaçado e sem quebrar linha */
+.st-key-regras_texto textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; line-height: 1.5; white-space: pre; overflow-wrap: normal; overflow-x: scroll; }
+/* Barra horizontal sempre visível (no macOS a barra padrão some quando não se rola) */
+/* o Streamlit põe scrollbar-width: thin e cor transparente, o que desliga o ::-webkit-scrollbar no Chrome */
+.st-key-regras_texto textarea { scrollbar-width: auto !important; scrollbar-color: auto !important; }
+.st-key-regras_texto textarea::-webkit-scrollbar { height: 12px; width: 12px; }
+.st-key-regras_texto textarea::-webkit-scrollbar-track { background: var(--dqa-cartao); border-radius: 6px; }
+.st-key-regras_texto textarea::-webkit-scrollbar-thumb { background: var(--dqa-borda-2); border-radius: 6px; border: 2px solid var(--dqa-cartao); }
+p.dqa-revisar { margin: 0 0 6px !important; font-size: 14px !important; color: var(--dqa-texto-2); }
+p.dqa-grupo-revisar { margin: 14px 0 6px !important; font-size: 12px !important; font-weight: 600;
+  letter-spacing: .04em; text-transform: uppercase; color: var(--dqa-texto-2); }
+/* Limites inferidos: botões com a largura do texto, sem cortar nem quebrar o rótulo. */
+[class*="st-key-regras_limite_"], [class*="st-key-regras_acoes_"] { margin-bottom: 10px; flex-wrap: wrap; }
+[class*="st-key-regras_limite_"] button, [class*="st-key-regras_acoes_"] button { white-space: nowrap !important; width: auto !important; }
+[class*="st-key-regras_limite_"] button p, [class*="st-key-regras_acoes_"] button p { white-space: nowrap !important; overflow: visible !important; text-overflow: clip !important; }
+.dqa-lista { margin: 0; padding-left: 18px; font-size: 14px; color: var(--dqa-texto-2); }
+.dqa-lista li { margin-bottom: 4px; }
+/* Botão principal desabilitado: texto claro, senão some sobre o fundo escuro. */
+[data-testid="stBaseButton-primary"]:disabled, [data-testid="stBaseButton-primary"]:disabled p { color: #9DB8B5 !important; }
+
+/* ---------------------------------------------------------------- Ocorrências, Entrega, Histórico */
+
+/* Configuração do tratamento vinda das regras (Entrega) */
+p.dqa-config { margin: 0 !important; font-size: 15px !important; color: var(--dqa-texto-2); }
+
+/* Invariantes: marca de ok ou falha e o texto */
+.dqa-ok { color: var(--dqa-positivo); font-weight: 700; }
+.dqa-invariante { display: flex; gap: 10px; align-items: flex-start; }
+.dqa-invariante > span { font-size: 18px; line-height: 1.3; }
+.dqa-invariante p { margin: 0 !important; font-size: 14px !important; color: var(--dqa-texto); }
+
+/* Lista do Histórico: cabeçalho das colunas */
+p.dqa-cabecalho-lista { margin: 0 !important; color: var(--dqa-rotulo); font-weight: 600; font-size: 12px !important; text-transform: uppercase; letter-spacing: .05em; }
+.st-key-dqa_historico { border-top: 1px solid var(--dqa-borda); padding-top: 10px; }
+/* a lista não estica em tela larga: colunas e ações ficam perto uns dos outros */
+[class*="st-key-dqa_historico"] { max-width: 1100px; }
+
+/* Bloco reservado "em breve" */
+.dqa-em-breve { margin-top: 24px; flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+p.dqa-convite-titulo { font-family: var(--dqa-titulo); font-size: 20px !important; font-weight: 700; color: var(--dqa-texto) !important; }
+.dqa-selo { border: 1px solid var(--dqa-destaque); color: var(--dqa-destaque); border-radius: 999px; padding: 4px 14px; font-size: 13px; font-weight: 600; }
+
+/* Entrega: oito colunas cabem a 1280 px sem rolagem horizontal (células mais justas) */
+.dqa-entrega-tabela th, .dqa-entrega-tabela td { padding-left: 8px; padding-right: 8px; }
+.dqa-entrega-tabela td:first-child { overflow-wrap: anywhere; }
+
+/* Tabela das Ocorrências: altura acompanha as linhas da página (sem rolagem interna) */
+.dqa-tabela-moldura { border: 1px solid var(--dqa-borda); border-radius: 12px; overflow-x: auto; background: var(--dqa-cartao); margin-top: 6px; }
+.dqa-tabela-moldura .dqa-tabela th, .dqa-tabela-moldura .dqa-tabela td { padding: 8px 12px; }
+/* Colunas com a largura do conteúdo; a última absorve a sobra (nada de coluna esticada em tela larga) */
+.dqa-ocorrencias th:not(:last-child), .dqa-ocorrencias td:not(:last-child) { width: 1%; white-space: nowrap; }
+/* Valor longo quebra dentro de uma largura limitada, em vez de alargar a coluna */
+.dqa-valor { display: inline-block; width: max-content; max-width: 36ch; white-space: normal; overflow-wrap: break-word; vertical-align: top; }
+/* Texto da paginação (contêiner "<chave>_pagina_texto"): ocupa a coluna do meio e fica centrado nela */
+[class*="_pagina_texto"] [data-testid="stCaptionContainer"] { max-width: none; width: 100%; text-align: center; }
+/* Regra em linguagem de leigo: o nome técnico aparece na dica (title) */
+.dqa-dica { cursor: help; }
+.dqa-vazio { color: var(--dqa-rotulo); font-style: italic; }
+
+/* Entrega: espaço entre os cartões e o quadro "Por tabela" */
+.dqa-espaco { height: 22px; }
+/* Linha da configuração (contêiner "dqa_config"): o botão "alterar nas regras" com cara de link */
+.st-key-dqa_config { gap: 6px !important; }
+.st-key-entrega_alterar_regras button { padding: 0 !important; min-height: 0 !important; }
+/* o texto ao lado (markdown) tem caixa de linha maior: o link desce até a mesma linha de base */
+.st-key-entrega_alterar_regras { position: relative; top: 9px; }
+.st-key-entrega_alterar_regras button p { color: var(--dqa-destaque) !important; font-size: 15px !important; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Abas das Ocorrências (st.tabs com key "oc_aba"): rótulo maior */
+.st-key-oc_aba [role="tab"] p { font-size: 16px !important; font-weight: 600; }
+
+/* Arquivos enviados (Análise): o tamanho ocupa só o necessário, à direita; o nome absorve a sobra */
+.dqa-arquivos th:last-child, .dqa-arquivos td:last-child { width: 1%; white-space: nowrap; }
+
+/* Tabelas largas em tela estreita: nenhuma coluna some (células menores e, se preciso, rolagem horizontal) */
+.dqa-nowrap { white-space: nowrap; }
+@media (max-width: 1100px) {
+  .dqa-tabela th, .dqa-tabela td { padding: 8px 6px; font-size: 13px; }
+  .dqa-tabela thead th { font-size: 11px; letter-spacing: 0; }
+}
+/* Rótulo dos botões de download: quebra em vez de cortar com reticências */
+[class*="st-key-entrega_"] button p { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
+[class*="st-key-entrega_"] button { height: auto; min-height: 40px; }
+
+/* Histórico: "Abrir" e "ZIP" com cara de ação (link na cor de destaque) */
+[class*="st-key-historico_abrir_"] button p, [class*="st-key-historico_zip_"] button p { color: var(--dqa-destaque) !important; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }

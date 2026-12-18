@@ -1,0 +1,3 @@
+# Ferramentas de desenvolvimento (não entram na imagem Docker: requirements-api.txt segue igual).
+# Depois de instalar: .venv/bin/python -m playwright install chromium
+playwright==1.66.0

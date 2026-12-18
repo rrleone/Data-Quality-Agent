@@ -1,0 +1,9 @@
+# Bloco "O autor" da tela Sobre. Cada campo só aparece na tela se estiver preenchido:
+# campo vazio, ausente ou ainda entre colchetes (ex.: "[GITHUB]") não aparece.
+nome: Renato Leone
+areas: DADOS | IA | BI
+bio: "Analista de dados, IA e BI. Desenvolvo projetos de ponta a ponta com SQL, Python, PostgreSQL e Power BI. Sou o criador do AI Data Ecosystem, uma cadeia de agentes que leva o dado do arquivo bruto até a decisão, com cada etapa auditável."
+linkedin: https://www.linkedin.com/in/rrleone
+github: https://github.com/rrleone
+email: rleone@renatoleone.com.br
+site: https://www.renatoleone.com.br

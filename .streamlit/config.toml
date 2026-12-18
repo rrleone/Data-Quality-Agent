@@ -1,0 +1,77 @@
+# Tema e servidor do app do Data Quality Agent (docs/interface/ESPECIFICACAO.md, seção 2).
+# Tema escuro único. Fontes servidas de app/static/fontes (sem depender de internet).
+
+[server]
+enableStaticServing = true
+
+[client]
+toolbarMode = "viewer"
+showSidebarNavigation = false
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "dark"
+primaryColor = "#00A99A"
+backgroundColor = "#031B1C"
+secondaryBackgroundColor = "#0F3032"
+textColor = "#E8F0EF"
+borderColor = "#1F4A4B"
+linkColor = "#19E0CC"
+codeBackgroundColor = "#0A2627"
+dataframeHeaderBackgroundColor = "#123536"
+dataframeBorderColor = "#1F4A4B"
+baseRadius = "10px"
+showWidgetBorder = true
+font = "Inter, system-ui, sans-serif"
+headingFont = "Montserrat, Inter, system-ui, sans-serif"
+headingFontWeights = [800, 700, 700, 600, 600, 600]
+chartCategoricalColors = ["#19E0CC", "#00A99A", "#8EC5FF", "#FFC857", "#FF8A80", "#2EE59D"]
+redColor = "#FF8A80"
+orangeColor = "#FFC857"
+yellowColor = "#FFC857"
+blueColor = "#8EC5FF"
+greenColor = "#2EE59D"
+
+[theme.sidebar]
+backgroundColor = "#082826"
+secondaryBackgroundColor = "#0F3032"
+textColor = "#E8F0EF"
+borderColor = "#1F4A4B"
+font = "Inter, system-ui, sans-serif"
+
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/fontes/inter-400.woff2"
+weight = 400
+
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/fontes/inter-500.woff2"
+weight = 500
+
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/fontes/inter-600.woff2"
+weight = 600
+
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/fontes/inter-700.woff2"
+weight = 700
+
+[[theme.fontFaces]]
+family = "Montserrat"
+url = "app/static/fontes/montserrat-600.woff2"
+weight = 600
+
+[[theme.fontFaces]]
+family = "Montserrat"
+url = "app/static/fontes/montserrat-700.woff2"
+weight = 700
+
+[[theme.fontFaces]]
+family = "Montserrat"
+url = "app/static/fontes/montserrat-800.woff2"
+weight = 800

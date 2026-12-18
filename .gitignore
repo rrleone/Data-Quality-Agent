@@ -1,0 +1,82 @@
+# ==========================================
+# CREDENCIAIS E SEGREDOS
+# ==========================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+credentials/
+
+# ==========================================
+# AMBIENTES PYTHON
+# ==========================================
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ==========================================
+# DADOS OPERACIONAIS E HISTÓRICOS
+# ==========================================
+/data/
+/app/data/
+/logs/
+*.log
+*.sqlite
+*.sqlite3
+*.db
+
+# ==========================================
+# BACKUPS E ARQUIVOS TEMPORÁRIOS
+# ==========================================
+/backups/
+*.bak
+*.tmp
+*.swp
+*.zip
+
+# ==========================================
+# RELATÓRIOS GERADOS
+# Manter o histórico oficial das execuções
+# ==========================================
+/reports/*
+!/reports/test_history.csv
+
+# Relatórios gerados a cada avaliação (scripts/avaliar.sh)
+/relatorios/*_atual.json
+# Sugestao de contrato gerada a cada execucao (scripts/rodar_agente.py)
+/relatorios/*/report/
+# Tratamento (clean/, quarantine/, report/) gerado por rodar_agente.py --tratar
+/saida/
+
+# ==========================================
+# MATERIAIS INSTITUCIONAIS
+# ==========================================
+/filme_logo_inicio/
+
+# ==========================================
+# SISTEMA E EDITORES
+# ==========================================
+.DS_Store
+.vscode/
+.idea/
+.gitignore.backup_*
+
+# Versões antigas e cópias de segurança de arquivos
+*.bak
+*.bak_*
+*.backup
+*.backup_*
+app_old.py
+
+# Apps de duplo clique gerados por scripts/mac/criar_icone.sh (guardam o caminho local)
+scripts/mac/*.app/
+
+# dados da vitrine (ainda não versionados; ver docs/etapa_6c.md)
+vitrine/
